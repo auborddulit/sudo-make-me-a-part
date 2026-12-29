@@ -5,6 +5,7 @@ Mes pièces imprimées en 3D, un dossier par projet.
 | Projet | Description |
 |---|---|
 | [support-skadis-chargeur-lexman](support-skadis-chargeur-lexman/) | Berceau à clipser pour chargeur de piles Lexman, sur panneau IKEA Skådis |
+| [fourreau-couteau-pliant](fourreau-couteau-pliant/) | Fourreau à ressort pour petit couteau pliant de 88 mm, avec empreintes |
 
 ## Organisation
 

@@ -1,0 +1,152 @@
+// Fourreau a ressort pour petit couteau pliant ferme (mm)
+// Le couteau coulisse vers la boucle ; une lame-ressort imprimee se clipse
+// dans le creux du contour. Profil estime d'apres photo.
+// Reglages : Fenetre > Customizer. Impression a plat, sans support.
+
+/* [Affichage] */
+montrer_couteau = false; // apercu seulement : ne pas exporter avec
+
+/* [Couteau : a mesurer] */
+longueur_manche = 88;
+largeur_manche = 16.9;
+// epaisseur totale au plus fort : rivets et anneau compris
+epaisseur_totale = 6.7;
+// 180 = lame alignee avec le manche
+angle_fermeture = 180;
+
+/* [Jeux] */
+// jeu lateral, de chaque cote
+jeu = 0.4;
+// jeu en epaisseur, dessus et dessous
+jeu_epaisseur = 0.3;
+
+/* [Ressort] */
+// distance du bout ferme au centre du creux
+position_ressort = 66;
+longueur_ressort = 36;
+// plus epais = plus dur
+epaisseur_ressort = 2.2;
+// pression sur le couteau au repos ; plus grand = tient mieux
+serrage = 0.3;
+// fente autour du ressort
+fente = 0.5;
+
+/* [Fourreau] */
+// longueur de manche qui depasse, en plus de la boucle
+sortie_manche = 4;
+paroi = 2;
+fond = 1.2;
+toit = 1.2;
+rayon_coins = 3;
+
+/* [Hidden] */
+$fn = 48; pas = 10;
+L0 = 88; W0 = 16.86;
+contour_manche = [
+  [[1.44, -0.52], [86.08, -0.26]],
+  [[86.08, -0.26], [87.56, 3.49], [88.0, 7.07]],
+  [[88.0, 7.07], [86.78, 10.04], [87.21, 13.28], [86.34, 15.72], [83.98, 16.86]],
+  [[83.98, 16.86], [78.13, 15.55], [69.57, 14.5], [61.54, 15.02], [53.5, 16.07], [44.5, 16.16], [36.03, 15.55], [28.08, 15.29], [20.92, 13.71], [13.85, 13.63], [8.69, 14.24], [4.76, 15.55], [1.88, 15.11]],
+  [[1.88, 15.11], [0.48, 10.74], [0.05, 5.94], [1.44, -0.52]]
+];
+contour_lame = [
+  [[1.09, 0.52], [-9.13, 0.61], [-22.14, 1.22], [-32.88, 1.66], [-39.96, 2.79], [-47.56, 3.06], [-54.37, 2.36]],
+  [[-54.37, 2.36], [-57.08, 3.67], [-60.83, 6.03], [-67.3, 8.65], [-73.41, 10.57]],
+  [[-73.41, 10.57], [-68.61, 14.15], [-62.49, 15.9], [-54.46, 16.77], [-42.67, 16.51], [-31.57, 15.72], [-20.57, 14.85], [-6.77, 13.45]],
+  [[-6.77, 13.45], [-3.89, 14.94]],
+  [[-3.89, 14.94], [0.74, 13.1]],
+  [[0.74, 13.1], [5.9, 8.47], [1.09, 0.52]]
+];
+pivot0 = [5.9, 8.47];
+rivet0 = [82.85, 8.73];
+
+
+kx = longueur_manche/L0; ky = largeur_manche/W0;
+function cr(a,b,c,d,t) = 0.5*(2*b + (c-a)*t + (2*a-5*b+4*c-d)*t*t + (3*b-a-3*c+d)*t*t*t);
+function courbe(p) = let(n=len(p)) n==2 ? [p[0]] :
+  [for (i=[0:n-2], k=[0:pas-1]) let(
+     a = i==0 ? 2*p[0]-p[1] : p[i-1], d = i==n-2 ? 2*p[n-1]-p[n-2] : p[i+2])
+     cr(a,p[i],p[i+1],d,k/pas)];
+function trace(s) = [for (c=s) each courbe(c)];
+
+
+pivot = [pivot0[0]*kx, pivot0[1]*ky];
+function tourne(p,a) = [p[0]*cos(a)-p[1]*sin(a), p[0]*sin(a)+p[1]*cos(a)];
+Pm = [for (q=trace(contour_manche)) [q[0]*kx, q[1]*ky]];
+Pl = [for (q=trace(contour_lame)) pivot + tourne([q[0]*kx-pivot[0], q[1]*ky-pivot[1]], angle_fermeture)];
+
+// hauteur du contour a l'abscisse x
+function ys(P,x) = [for (i=[0:len(P)-1]) let(a=P[i], b=P[(i+1)%len(P)])
+  if (a[0]!=b[0] && min(a[0],b[0])<=x && x<=max(a[0],b[0])) a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])];
+xb = position_ressort;
+y_creux = max(concat(ys(Pm,xb), ys(Pl,xb)));
+y_bosse = max([for (p=concat(Pm,Pl)) if (p[0]<=xb) p[1]]);
+y_max = max([for (p=concat(Pm,Pl)) p[1]]);
+y_min = min([for (p=concat(Pm,Pl)) p[1]]);
+
+x_bouche = longueur_manche - sortie_manche;
+yr = y_bosse + jeu;                       // face interieure du ressort
+fleche = y_bosse - y_creux + serrage;     // deplacement du ressort au passage
+course = (fleche + jeu)*(1 + 1.5*6/(longueur_ressort-6)) + 0.6; // le bout libre bouge plus que le bossage
+xt = xb + 6; xr = xt - longueur_ressort;  // bout libre, racine
+Hc = epaisseur_totale + 2*jeu_epaisseur;
+H = fond + Hc + toit;
+y_ext = max(yr + epaisseur_ressort + course, y_max + jeu) + paroi;
+
+defo = 1.5*epaisseur_ressort*fleche/pow(xb-xr,2)*100;
+force = 3*2000*(H*pow(epaisseur_ressort,3)/12)*fleche/pow(xb-xr,3);
+echo(str("Fleche ", fleche, " mm ; deformation ", defo, " % ; poussee ~", force, " N (PETG)"));
+if (defo > 1.2) echo("ATTENTION : ressort trop sollicite, allonger ou affiner");
+assert(xr > 5, "Ressort trop long");
+assert(xt + fente + 3 < x_bouche, "Ressort trop pres de la bouche");
+assert(y_bosse > y_creux, "Pas de creux a cette position");
+
+module couteau2d() { polygon(Pm); polygon(Pl); }
+// trace laissee par une forme qui coulisse vers la boucle
+module balaye(P) { polygon(P); for (i=[0:len(P)-1]) let(a=P[i], b=P[(i+1)%len(P)])
+  if (abs(a[1]-b[1])>1e-4) polygon([a,b,b+[200,0],a+[200,0]]); }
+module cavite2d() offset(r=jeu) { balaye(Pm); balaye(Pl); }
+
+module ressort2d() {
+  translate([xr-1,yr]) square([longueur_ressort+1, epaisseur_ressort]);
+  hull() {
+    translate([xb, y_creux-jeu-serrage+2]) circle(r=2);
+    translate([xb-8, yr]) square([14, 0.5]);
+  }
+}
+module decoupe2d() difference() {
+  intersection() {
+    union() {
+      offset(r=fente) ressort2d();
+      // logement arrondi : conge a la racine
+      translate([xr, yr+epaisseur_ressort]) offset(r=0.8) offset(delta=-0.8)
+        square([longueur_ressort+fente, course]);
+    }
+    translate([xr,-50]) square([200,200]);
+  }
+  ressort2d();
+}
+module corps2d() {
+  x0 = -jeu - paroi; y0 = y_min - jeu - paroi;
+  offset(r=rayon_coins) offset(delta=-rayon_coins)
+    translate([x0,y0]) square([x_bouche-x0, y_ext-y0]);
+}
+module boite(x,e) translate([x, y_min-jeu-e, fond-min(e,0.6)])
+  cube([0.01, y_max-y_min+2*(jeu+e), Hc+2*min(e,0.6)]);
+
+module fourreau() difference() {
+  union() {
+    difference() {
+      linear_extrude(H) corps2d();
+      translate([0,0,fond]) linear_extrude(Hc) cavite2d();
+      // fenetre au-dessus du ressort : pas de pont a imprimer a cet endroit
+      translate([xr, y_min-jeu, fond]) cube([xt+fente-xr, yr+0.01-(y_min-jeu), H]);
+      hull() { boite(x_bouche-2,0); boite(x_bouche,1); }  // entree evasee
+    }
+    linear_extrude(H) ressort2d();
+  }
+  translate([0,0,-1]) linear_extrude(H+2) decoupe2d();
+}
+
+fourreau();
+if (montrer_couteau) %translate([0,0,fond+Hc/2-2.35]) linear_extrude(4.7) couteau2d();
