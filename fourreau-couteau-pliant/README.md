@@ -9,7 +9,7 @@ Fourreau d'une seule pièce pour un couteau pliant fermé de 88 mm, type Douk-Do
 - **Sortie** : 4 mm de manche et la boucle dépassent. On tire sur la boucle.
 - **Ressort** : bras souple de 36 × 2,2 mm dans la paroi, avec un bossage à 66 mm du bout fermé, là où les creux de la lame et du manche se superposent. Il s'écarte d'environ 2 mm au passage.
 - **Cavité** : forme balayée par le couteau quand il coulisse, et non son empreinte exacte, qui le bloquerait.
-- **Crayon** : logement du côté opposé au ressort, ouvert vers la même sortie. Il dépasse de 10 mm, une languette de 20 mm dans la paroi le retient, et une rainure de 5 mm permet de le pousser du pouce.
+- **Crayon** : logement du côté opposé au ressort, ouvert vers la même sortie. Il dépasse de 3 mm et une languette de 20 mm dans la paroi le retient. Un creux de 37 mm le découvre à mi-hauteur pour le pousser du pouce.
 - **Fenêtre** au-dessus du ressort : elle évite un pont à l'impression.
 - **Sens** : boucle vers la sortie, dos du manche contre la paroi opposée au ressort.
 
@@ -42,6 +42,8 @@ Dégager les fentes autour du ressort et de la languette avant d'insérer le cou
 | le ressort tombe à côté du creux | `position_ressort` |
 | ça frotte sur les côtés | `jeu` |
 | le crayon glisse | `serrage_crayon` à 0,6 |
+| le crayon dépasse trop ou pas assez | `sortie_crayon` |
+| le pouce manque de place | `longueur_creux` |
 | le crayon force | `jeu_crayon` à 0,7 |
 | ça frotte dessus ou dessous | `jeu_epaisseur` ou `epaisseur_totale` |
 
@@ -60,7 +62,7 @@ OpenSCAD affiche la flèche, la déformation et la poussée estimée du ressort.
 1. Volume simple d'après les cotes publiées, largeur estimée à 20 mm. Abandonné.
 2. Contour relevé sur une photo de profil : largeur ramenée à 16,9 mm, modèle paramétrique et empreintes.
 3. Fourreau coulissant à ressort. Une simulation en 2D du coulissement ne montre de contact qu'avec le ressort. La place derrière son bout libre a été augmentée.
-4. Logement pour crayon ajouté. `crayon = false` redonne la version sans crayon.
+4. Logement pour crayon ajouté, puis dépassement réduit de 10 à 3 mm et creux ouvert pour le pouce. `crayon = false` redonne la version sans crayon.
 
 ## État
 

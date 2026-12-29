@@ -47,12 +47,15 @@ crayon_longueur = 87;
 // jeu autour du crayon, de chaque cote
 jeu_crayon = 0.5;
 // longueur de crayon qui depasse de la bouche
-sortie_crayon = 10;
+sortie_crayon = 3;
 // pression de la languette sur le crayon
 serrage_crayon = 0.3;
 // rainure du dessus : on voit le crayon et on le pousse du pouce
 rainure = 5;
 paroi_crayon = 1.8;
+// creux ou le pouce se pose sur le crayon pour le pousser
+creux_pouce = true;
+longueur_creux = 37;
 
 /* [Hidden] */
 $fn = 48; pas = 10;
@@ -121,11 +124,13 @@ rc = crayon_diametre/2 + jeu_crayon;
 yc = y_min - jeu - paroi - rc;          // axe du crayon
 zcr = fond + rc;
 xc0 = x_bouche + sortie_crayon - crayon_longueur; // fond du logement
-xcb = xc0 + 33;                         // bossage : tient aussi un crayon use
+xcb = xc0 + 26;                         // bossage : tient aussi un crayon use
 xcr = xcb - 20;                         // racine de la languette
 xct = xcb + 5;
 y_bas = crayon ? yc - rc - paroi_crayon : y_min - jeu - paroi;
-assert(!crayon || xc0 > 0, "Crayon trop long : augmenter sortie_crayon");
+xp2 = xt; xp1 = max(xct + 4, xp2 - longueur_creux); // creux du pouce
+z_sep = fond + Hc/2 + 2.35 + 0.6;       // la cloison abaissee guide encore le manche
+assert(!crayon || xc0 >= -jeu - paroi + 1.2, "Crayon trop long : augmenter sortie_crayon");
 assert(!crayon || rainure < crayon_diametre - 1, "Rainure trop large : le crayon sortirait par le dessus");
 assert(!crayon || zcr + sqrt(rc*rc - rainure*rainure/4) + 0.8 < H, "Crayon trop gros pour l'epaisseur du fourreau");
 
@@ -184,6 +189,17 @@ module logement_crayon() {
     translate([x, yc, zcr]) cylinder(d=rainure, h=H);
 }
 
+module trapeze(z, y1, y2) // bouts inclines a 45 degres
+  translate([0,y2,0]) rotate([90,0,0]) linear_extrude(y2-y1)
+    polygon([[xp1,H],[xp1+H-z,z],[xp2-H+z,z],[xp2,H],[xp2,H+5],[xp1,H+5]]);
+module creux() {
+  trapeze(zcr-0.2, y_bas-1, yc+rc+0.05);          // crayon a decouvert jusqu'a mi-hauteur
+  intersection() {                       // cloison abaissee, au droit de la fenetre
+    trapeze(z_sep, yc, y_min-jeu+0.01);
+    translate([xr,-50,0]) cube([xt+fente-xr, 100, 50]);
+  }
+}
+
 module fourreau() difference() {
   union() {
     difference() {
@@ -193,6 +209,7 @@ module fourreau() difference() {
       translate([xr, y_min-jeu, fond]) cube([xt+fente-xr, yr+0.01-(y_min-jeu), H]);
       hull() { boite(x_bouche-2,0); boite(x_bouche,1); }  // entree evasee
       if (crayon) logement_crayon();
+      if (crayon && creux_pouce) creux();
     }
     linear_extrude(H) ressort2d();
     if (crayon) linear_extrude(H) languette2d();
