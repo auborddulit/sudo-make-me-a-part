@@ -1,0 +1,77 @@
+partdown 3
+part "Berceau Skådis" {
+  // why: un chargeur de piles chauffe en charge ; le PETG garde sa tenue plus haut que le PLA.
+  material "PETG"
+  color "#e8e4da"
+  made by print(walls: 3, infill: 25)
+  or made by print(walls: 3, infill: 25), material "PLA", warning "Le PLA ramollit vers 55 °C : à éviter si le chargeur chauffe."
+  or made by print(walls: 3, infill: 25), material "ABS"
+
+  param charger_h = 65 mm in 55..80 mm "Hauteur du chargeur (petit côté)"
+  param charger_t = 24 mm in 15..35 mm "Épaisseur du chargeur"
+  param charger_l = 90 mm in 70..120 mm "Longueur du chargeur (grand côté)"
+  param stop = 4 mm in 3..8 mm "Épaisseur des cales latérales"
+  param play = 0.2 mm in 0..0.6 mm "Jeu autour du chargeur"
+  param back = 3 mm in 2..5 mm "Épaisseur du dos"
+  // why: bras aminci à 1,8 mm, car le clip court maintenant sur toute la longueur et serait trop dur à 2 mm.
+  param arm = 1.8 mm in 1.6..3 mm "Épaisseur du bras de clip"
+  param catch = 1.5 mm in 0.8..2.5 mm "Prise du clip"
+  param board = 5.3 mm in 5..6 mm "Épaisseur du panneau + jeu"
+
+  let shelf = 3 mm
+  let lip = 2.5 mm
+  let lip_h = 3.5 mm
+  let x_in = charger_l / 2 + play
+  let width = 2 * (x_in + stop)
+  let cav_h = charger_h + 2 * play
+  let cav_d = charger_t + play + 0.1 mm
+  let yi = -(back + cav_d)
+  let yf = yi - lip
+  let z_top = shelf + cav_h
+  let z_all = z_top + arm
+  let zc = z_top - catch
+
+  // Profil en C : tablette basse, dos, bras souple en haut avec bec de clip et rampe d'entrée.
+  sketch profile on yz {
+    outline = polygon([[0, 0], [0, z_all], [yf, z_all], [yf, zc + 2 mm], [yi, zc], [yi, z_top], [-back, z_top], [-back, shelf], [yi, shelf], [yi, shelf + lip_h], [yf, shelf + lip_h], [yf, 0]], corner: [0, 0, 0.8 mm, 0.3 mm, 0.3 mm, 0, 0.6 mm, 0.6 mm, 0, 0, 0.8 mm, 1.5 mm])
+  }
+  body = extrude(profile, width, both: true)
+
+  // Cales sur les petits côtés : elles bloquent le chargeur en long et laissent le centre libre pour la prise micro-USB.
+  // why: face en biais à 45° côté chargeur, pour s'imprimer sur la tranche sans support.
+  sketch stop_plan on xy {
+    left_stop = polygon([[-x_in - stop, 1 mm - back], [-x_in, 1 mm - back], [-x_in, -back - 2 mm], [-x_in - stop, -back - 2 mm - stop]])
+    outline = left_stop + mirror(left_stop, across: y)
+  }
+  low_stops = extrude(stop_plan, 19 mm, from: shelf - 1 mm)
+  high_stops = extrude(stop_plan, 16 mm, from: z_top - 22 mm)
+
+  // Fenêtre dans le dos : laisse respirer le dos du chargeur et économise du filament.
+  sketch vent_plan on xz {
+    window = rect(26 mm, cav_h - 24 mm, center: [0, shelf + cav_h / 2], corner: 4 mm)
+  }
+  vent = cut(vent_plan, depth: back + 1 mm, from: -1 mm)
+
+  // Crochets Skådis : fentes de 5 x 15 mm à bouts ronds, au pas de 40 mm. On enfile puis on descend de 4,5 mm.
+  // why: crochet de 11,5 mm de haut au total, sinon ses angles butent dans les bouts ronds de la fente.
+  let hook_w = 4.5 mm
+  let zu = shelf + cav_h - 18 mm
+  let zl = zu - 40 mm
+  let hook = formula(z0, is: polygon([[-1 mm, z0], [board, z0], [board, z0 - 4.5 mm], [board + 3 mm, z0 - 4.5 mm], [board + 4 mm, z0 - 3.5 mm], [board + 4 mm, z0 + 7 mm], [-1 mm, z0 + 7 mm]]))
+  let peg = formula(z0, is: polygon([[-1 mm, z0], [board + 3 mm, z0], [board + 4 mm, z0 + 1 mm], [board + 4 mm, z0 + 7 mm], [-1 mm, z0 + 7 mm]]))
+  sketch hooks_right on yz(20 mm - hook_w / 2) {
+    upper = hook(zu)
+    lower = peg(zl)
+  }
+  right_hooks = extrude(hooks_right, hook_w)
+  sketch hooks_left on yz(-20 mm - hook_w / 2) {
+    upper = hook(zu)
+    lower = peg(zl)
+  }
+  left_hooks = extrude(hooks_left, hook_w)
+
+  frame seat = place(origin: [0, -back - play / 2, shelf + play], z: [0, 0, 1], x: [1, 0, 0])
+  frame wall = place(origin: [0, 0, zu], z: [0, 1, 0], x: [1, 0, 0])
+  // why: imprimé sur la tranche, les couches suivent le profil et le bras de clip plie sans se délaminer.
+  frame print_bed = place(body.start, at: [0, 0])
+}

@@ -1,0 +1,14 @@
+# sudo make me a part
+
+Mes pièces imprimées en 3D, un dossier par projet.
+
+| Projet | Description |
+|---|---|
+| [support-skadis-chargeur-lexman](support-skadis-chargeur-lexman/) | Berceau à clipser pour chargeur de piles Lexman, sur panneau IKEA Skådis |
+
+## Organisation
+
+- `source/` : le modèle éditable (STEP, paramètres).
+- `export/` : les fichiers prêts à trancher (STL, 3MF).
+- Les fichiers gardent le même nom d'une version à l'autre ; l'historique Git fait le reste.
+- Une version imprimée et validée reçoit un tag `nom-du-projet/vX.Y`.
