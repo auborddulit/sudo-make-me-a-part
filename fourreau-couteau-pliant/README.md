@@ -1,14 +1,16 @@
 # Fourreau à ressort pour petit couteau pliant
 
-Fourreau d'une seule pièce pour un couteau pliant fermé de 88 mm, type Douk-Douk petit modèle. Le couteau coulisse vers sa boucle et se clipse sur une lame-ressort imprimée. Encombrement : 86 × 28 × 10 mm.
+Fourreau d'une seule pièce pour un couteau pliant fermé de 88 mm, type Douk-Douk petit modèle. Le couteau coulisse vers sa boucle et se clipse sur une lame-ressort imprimée. Encombrement : 86 × 60 × 8 mm.
 
 ![Aperçu du fourreau](apercu.png)
 
 ## Principe
 
 - **Sortie** : 4 mm de manche et la boucle dépassent. On tire sur la boucle.
-- **Ressort** : bras souple de 36 × 2,2 mm dans la paroi, avec un bossage à 66 mm du bout fermé, là où les creux de la lame et du manche se superposent. Il s'écarte d'environ 2 mm au passage.
+- **Ressort** : bras souple de 36 × 2,4 mm dans la paroi, avec un bossage à 66 mm du bout fermé, là où les creux de la lame et du manche se superposent. Il s'écarte d'environ 2 mm au passage.
 - **Cavité** : forme balayée par le couteau quand il coulisse, et non son empreinte exacte, qui le bloquerait.
+- **Forme** : dessous plat de 60 mm, dessus plat sur 8 mm (`largeur_plat`), reliés par deux arcs de 46 mm de rayon, tangents au dessus et arrivant à 34° sur le socle. Les bouts sont droits.
+- **Boucle** : elle passe à l'air libre à la sortie, sans toit ni fond, pour gagner de l'épaisseur.
 - **Fenêtre** au-dessus du ressort : elle évite un pont à l'impression.
 - **Sens** : boucle vers la sortie, dos du manche contre la paroi opposée au ressort.
 
@@ -19,6 +21,7 @@ Fourreau d'une seule pièce pour un couteau pliant fermé de 88 mm, type Douk-Do
 | Matière | PETG (le PLA risque de fatiguer au niveau du ressort) |
 | Orientation | à plat, fenêtre vers le haut |
 | Supports | aucun |
+| Couche | 0,12 mm conseillé, les marches se voient sur les pentes douces |
 
 Dégager les fentes autour du ressort avant d'insérer le couteau.
 
@@ -29,23 +32,24 @@ Dégager les fentes autour du ressort avant d'insérer le couteau.
 | `longueur_manche` | 88 mm | publiée par des revendeurs |
 | `largeur_manche` | 16,9 mm | relevée sur photo |
 | creux à 66 mm | 14,6 mm | relevé sur photo |
-| `epaisseur_totale` | 6,7 mm | estimée, rivets et boucle compris |
+| `epaisseur_rivets` | 5,9 mm | estimée, têtes de rivets comprises, sans la boucle |
+| `largeur_boucle` | 6 mm | estimée |
 
 ## Corrections
 
 | Si… | Modifier |
 |---|---|
-| le couteau tient mal | `serrage` à 0,5 ou `epaisseur_ressort` à 2,6 |
-| c'est trop dur à sortir | `epaisseur_ressort` à 1,8 |
+| le couteau tient mal | `serrage` à 0,5 ou `epaisseur_ressort` à 2,8 |
+| c'est trop dur à sortir | `epaisseur_ressort` à 2 |
 | le ressort tombe à côté du creux | `position_ressort` |
 | ça frotte sur les côtés | `jeu` |
-| ça frotte dessus ou dessous | `jeu_epaisseur` ou `epaisseur_totale` |
+| ça frotte dessus ou dessous | `jeu_epaisseur` ou `epaisseur_rivets` |
 
 OpenSCAD affiche la flèche, la déformation et la poussée estimée du ressort.
 
 ## Fichiers
 
-- `source/fourreau.scad` : le fourreau paramétrique (OpenSCAD, panneau Customizer).
+- `source/fourreau.scad` : le fourreau paramétrique (OpenSCAD, panneau Customizer). Option : `crayon = true`, `largeur_plat = 19` et `decalage = 3` ajoutent un logement pour crayon IKEA.
 - `source/couteau-et-empreinte.scad` : le volume du couteau et son empreinte en négatif, ouvert ou fermé.
 - `export/fourreau.stl`, `export/fourreau.3mf` : prêts à trancher.
 - `export/empreinte-*.stl` : blocs avec le couteau en creux.
@@ -56,11 +60,12 @@ OpenSCAD affiche la flèche, la déformation et la poussée estimée du ressort.
 1. Volume simple d'après les cotes publiées, largeur estimée à 20 mm. Abandonné.
 2. Contour relevé sur une photo de profil : largeur ramenée à 16,9 mm, modèle paramétrique et empreintes.
 3. Fourreau coulissant à ressort. Une simulation en 2D du coulissement ne montre de contact qu'avec le ressort. La place derrière son bout libre a été augmentée.
+4. Dessous élargi à 60 mm, grands arcs tangents au dessus, épaisseur réduite de 9,7 à 8 mm.
 
 ## État
 
 Pas encore imprimé. À vérifier :
 
-- l'épaisseur totale et la largeur au creux, au pied à coulisse ;
+- l'épaisseur aux rivets et la largeur au creux, au pied à coulisse ;
 - la position fermée de la lame, calculée par rotation et non relevée sur photo ;
 - la tenue du ressort (calculée, pas testée).
