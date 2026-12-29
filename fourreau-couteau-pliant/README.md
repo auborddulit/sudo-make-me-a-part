@@ -10,7 +10,7 @@ Fourreau d'une seule pièce pour un couteau pliant fermé de 88 mm, type Douk-Do
 - **Ressort** : bras souple de 36 × 2,4 mm dans la paroi, avec un bossage à 66 mm du bout fermé, là où les creux de la lame et du manche se superposent. Il s'écarte d'environ 2 mm au passage.
 - **Cavité** : forme balayée par le couteau quand il coulisse, et non son empreinte exacte, qui le bloquerait.
 - **Crayon** : logement du côté opposé au ressort, ouvert vers la même sortie. Il dépasse de 3 mm et une languette de 20 mm dans la paroi le retient. Un creux de 37 mm le découvre à mi-hauteur pour le pousser du pouce.
-- **Forme** : dessous plat de 60 mm, dessus de 38 mm, reliés par deux flancs en quart d'ellipse tangents au dessus. Les bouts sont droits.
+- **Forme** : dessous plat de 60 mm, dessus plat sur 26 mm (`largeur_plat`), reliés par deux arcs de 22 mm de rayon, tangents au dessus et arrivant à 50° sur le socle. Les bouts sont droits.
 - **Boucle** : elle passe à l'air libre à la sortie, sans toit ni fond, pour gagner de l'épaisseur.
 - **Fenêtre** au-dessus du ressort : elle évite un pont à l'impression.
 - **Sens** : boucle vers la sortie, dos du manche contre la paroi opposée au ressort.
@@ -66,7 +66,7 @@ OpenSCAD affiche la flèche, la déformation et la poussée estimée du ressort.
 2. Contour relevé sur une photo de profil : largeur ramenée à 16,9 mm, modèle paramétrique et empreintes.
 3. Fourreau coulissant à ressort. Une simulation en 2D du coulissement ne montre de contact qu'avec le ressort. La place derrière son bout libre a été augmentée.
 4. Logement pour crayon ajouté, puis dépassement réduit de 10 à 3 mm et creux ouvert pour le pouce. `crayon = false` redonne la version sans crayon.
-5. Dessous élargi à 60 mm avec flancs courbes, épaisseur réduite de 9,7 à 8 mm.
+5. Dessous élargi à 60 mm avec flancs courbes, épaisseur réduite de 9,7 à 8 mm. Quarts d'ellipse remplacés par de grands arcs tangents au dessus.
 
 ## État
 

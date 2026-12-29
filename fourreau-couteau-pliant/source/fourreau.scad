@@ -39,8 +39,10 @@ sortie_manche = 4;
 paroi = 2;
 fond = 0.8;
 toit = 0.8;
-// largeur de la face inferieure ; les flancs partent tangents au dessus
+// largeur de la face inferieure
 largeur_dessous = 60;
+// largeur plate du dessus : plus petite = arcs plus grands
+largeur_plat = 26;
 rayon_coins = 3;
 
 /* [Crayon] */
@@ -55,7 +57,7 @@ sortie_crayon = 3;
 // pression de la languette sur le crayon
 serrage_crayon = 0.3;
 // rainure du dessus : on voit le crayon et on le pousse du pouce
-rainure = 5.6;
+rainure = 5.8;
 fond_crayon = 0.6;
 paroi_crayon = 1.8;
 // creux ou le pouce se pose sur le crayon pour le pousser
@@ -139,10 +141,18 @@ xp2 = xt; xp1 = max(xct + 4, xp2 - longueur_creux); // creux du pouce
 z_sep = fond + Hc/2 + 2.35 + 0.6;       // la cloison abaissee guide encore le manche
 assert(!crayon || xc0 >= -jeu - paroi + 1.2, "Crayon trop long : augmenter sortie_crayon");
 assert(!crayon || rainure < crayon_diametre - 1, "Rainure trop large : le crayon sortirait par le dessus");
-debord = (largeur_dessous - (y_ext - y_bas))/2; // largeur de chaque flanc courbe
-assert(debord > 2, "largeur_dessous trop petite");
+// flancs : arcs de cercle tangents au dessus, jusqu'au bord du dessous
+y_c = (y_bas + y_ext)/2;
+d_arc = (largeur_dessous - largeur_plat)/2;
+R_arc = (d_arc*d_arc + H*H)/(2*H);
+a_arc = atan2(d_arc, R_arc - H);        // angle au bord du dessous
+function z_dessus(y) = let(u = max(0, abs(y-y_c) - largeur_plat/2)) H - R_arc + sqrt(R_arc*R_arc - u*u);
+assert(R_arc >= d_arc, "Flancs plus raides que la verticale : reduire largeur_plat");
+levre = z_dessus(yc - rainure/2) - zcr - sqrt(rc*rc - rainure*rainure/4);
+assert(!crayon || levre >= 0.4, str("Levre du crayon trop mince (", levre, " mm) : augmenter largeur_plat"));
+assert(z_dessus(yr) >= fond + Hc + 0.5, "Toit trop mince au bord du couteau : augmenter largeur_plat");
 assert(xo > xt + fente + 3, "Pont du toit trop etroit");
-echo(str("Epaisseur ", H, " mm ; largeur du dessus ", y_ext-y_bas, " mm"));
+echo(str("Epaisseur ", H, " mm ; rayon des flancs ", R_arc, " mm ; angle au socle ", a_arc, " deg ; levre ", levre, " mm"));
 
 module couteau2d() { polygon(Pm); polygon(Pl); }
 // trace laissee par une forme qui coulisse vers la boucle
@@ -169,16 +179,16 @@ module decoupe2d() difference() {
   }
   ressort2d();
 }
-// section : dessus plat, flancs en quart d'ellipse tangents au dessus
-module section() polygon(concat(
-  [for (t=[90:-3:0]) [y_bas - debord*sin(t), H*cos(t)]],
-  [for (t=[0:3:90]) [y_ext + debord*sin(t), H*cos(t)]]));
+// section : dessus plat et deux arcs tangents
+module section() let(n=40) polygon(concat(
+  [for (i=[n:-1:0]) let(t=a_arc*i/n) [y_c - largeur_plat/2 - R_arc*sin(t), H - R_arc*(1-cos(t))]],
+  [for (i=[0:n]) let(t=a_arc*i/n) [y_c + largeur_plat/2 + R_arc*sin(t), H - R_arc*(1-cos(t))]]));
 module corps() {
   x0 = -jeu - paroi;
   intersection() {
     translate([x0,0,0]) rotate([90,0,90]) linear_extrude(x_bouche-x0) section();
     translate([0,0,-1]) linear_extrude(H+2) offset(r=rayon_coins) offset(delta=-rayon_coins)
-      translate([x0, y_bas-debord]) square([x_bouche-x0, largeur_dessous]);
+      translate([x0, y_c-largeur_dessous/2]) square([x_bouche-x0, largeur_dessous]);
   }
 }
 module boite(x,e) translate([x, y_min-jeu-e, fond])
@@ -234,9 +244,13 @@ module fourreau() difference() {
       translate([xo, rivet0[1]*ky-largeur_boucle/2-1, -1]) cube([50, largeur_boucle+2, H+2]);
       if (crayon) logement_crayon();
       if (crayon && creux_pouce) creux();
+      // pas de levre le long de la languette : elle s'imprimerait dans le vide
+      if (crayon) translate([xcr, y_bas+paroi_crayon-0.01, zcr]) cube([xct+fente-xcr, yc-y_bas-paroi_crayon, H]);
     }
-    linear_extrude(H) ressort2d();
-    if (crayon) linear_extrude(H) languette2d();
+    intersection() {   // les ressorts suivent la courbe du dessus
+      corps();
+      linear_extrude(H) { ressort2d(); if (crayon) languette2d(); }
+    }
   }
   translate([0,0,-1]) linear_extrude(H+2) { decoupe2d(); if (crayon) decoupe_languette2d(); }
 }
