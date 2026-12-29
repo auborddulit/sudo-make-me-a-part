@@ -1,0 +1,30 @@
+partdown 3
+part "Plaque de fermeture" {
+  material "ASA" (density: 1.07 g/cm3)
+  color "#e07a2f"
+  made by print(walls: 5, infill: 100)
+  or made by print(process: "SLS"), material "PA12"
+
+  // rough: l'utilisateur a indiqué entre 0 et 10 cm, le maximum est retenu
+  param depth = 100 mm in 40..150 mm "Profondeur de l'axe du tuyau"
+  param rise = 30 mm in 20..60 mm "Dépassement hors du sol"
+  param t = 4 mm in 3.6..4.2 mm "Épaisseur de la lame"
+  param r = 30 mm in 29.6..30.2 mm "Demi-largeur de la lame"
+  let top_z = depth + rise
+
+  // Lame imprimée à plat, face lisse vers le regard
+  sketch blade_plan on xz(4.4 mm) { blade = path([r, 0], line([r, top_z + 6 mm]), line([-r, top_z + 6 mm]), line([-r, 0]), arc([r, 0], through: [0, -r])) }
+  blade = extrude(blade_plan, t, down: true)
+
+  // Poignée qui coiffe la glissière et la protège de la pluie
+  sketch grip_plan on xz(4.4 mm) { bar = rect(84 mm, 16 mm, center: [0, top_z + 8.4 mm], corner: 4 mm) }
+  handle = extrude(grip_plan, 28 mm, down: true)
+  handle_edge = fillet(edges(handle.end), 3 mm)
+
+  // Repère lisible du dessus
+  sketch mark_plan on handle.top { mark = text("FERMÉ", height: 9 mm, font: bold, at: [0, 5.2 mm], align: center) }
+  mark = cut(mark_plan, depth: 0.8 mm)
+
+  frame print_bed = place(blade.start, at: [0, 0])
+  frame origin_frame = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

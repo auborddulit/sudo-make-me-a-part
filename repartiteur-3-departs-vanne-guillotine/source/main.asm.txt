@@ -1,0 +1,47 @@
+partdown 3
+assembly "Répartiteur 3 départs, 2 plaques" {
+  use regard = part("regard.part")
+  use arrivee = part("tuyau.part")
+  use disque1 = part("opercule.part")
+  use disque2 = part("opercule.part")
+  use disque3 = part("opercule.part")
+  use disque4 = part("opercule.part")
+  use vanne1 = part("vanne.part")
+  use tuyau1 = part("tuyau.part", od: vanne1.pipe_d)
+  use vanne2 = part("vanne.part")
+  use tuyau2 = part("tuyau.part", od: vanne2.pipe_d)
+  use vanne3 = part("vanne.part")
+  use tuyau3 = part("tuyau.part", od: vanne3.pipe_d)
+  use plaque1 = part("plaque.part")
+  use plaque2 = part("plaque.part")
+  use bouchon = part("bouchon.part")
+
+  // Chaque vanne touche la paroi extérieure, à 175 mm du centre
+  frame cover_place = place(origin: [0, 0, regard.depth], z: [0, 0, 1], x: [1, 0, 0])
+  frame inlet_place = place(origin: [0, -140 mm, 0], z: [0, -1, 0], x: [1, 0, 0])
+  frame place1 = place(origin: [-185.8 mm, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+  frame place2 = place(origin: [0, 185.8 mm, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame place3 = place(origin: [185.8 mm, 0, 0], z: [0, 0, 1], x: [0, -1, 0])
+  frame disc1 = place(origin: [-175 mm, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+  frame disc2 = place(origin: [0, 175 mm, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame disc3 = place(origin: [175 mm, 0, 0], z: [0, 0, 1], x: [0, -1, 0])
+  frame disc4 = place(origin: [0, -175 mm, 0], z: [0, 0, 1], x: [-1, 0, 0])
+
+  joint inlet_fix = fixed(inlet_place, arrivee.end_face, same_way: true)
+  joint disc_fix1 = fixed(disc1, disque1.origin_frame, same_way: true)
+  joint disc_fix2 = fixed(disc2, disque2.origin_frame, same_way: true)
+  joint disc_fix3 = fixed(disc3, disque3.origin_frame, same_way: true)
+  joint disc_fix4 = fixed(disc4, disque4.origin_frame, same_way: true)
+  joint fix1 = fixed(place1, vanne1.origin_frame, same_way: true)
+  joint depart1 = fixed(vanne1.pipe_stop, tuyau1.end_face, same_way: true)
+  joint fix2 = fixed(place2, vanne2.origin_frame, same_way: true)
+  joint depart2 = fixed(vanne2.pipe_stop, tuyau2.end_face, same_way: true)
+  joint fix3 = fixed(place3, vanne3.origin_frame, same_way: true)
+  joint depart3 = fixed(vanne3.pipe_stop, tuyau3.end_face, same_way: true)
+
+  // Les plaques et le bouchon se retirent vers le haut
+  joint levee1 = prismatic(place1, plaque1.origin_frame, same_way: true, limit: 0..175 mm, at: 0 mm)
+  joint levee2 = prismatic(place2, plaque2.origin_frame, same_way: true, limit: 0..175 mm, at: 0 mm)
+  joint levee3 = prismatic(place3, bouchon.origin_frame, same_way: true, limit: 0..175 mm, at: 0 mm)
+  check no_collisions(sweep: [])
+}

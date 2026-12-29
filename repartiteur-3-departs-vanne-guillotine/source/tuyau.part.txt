@@ -1,0 +1,10 @@
+partdown 3
+part "Tuyau PVC 50" {
+  material "PVC" (density: 1.4 g/cm3)
+  color "#8d979c"
+  bought
+  param od = 50 mm in 48..52 mm "Diamètre extérieur"
+  sketch plan on xy { ring = circle(d: od) - circle(d: od - 6 mm) }
+  pipe = extrude(plan, 90 mm)
+  frame end_face = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

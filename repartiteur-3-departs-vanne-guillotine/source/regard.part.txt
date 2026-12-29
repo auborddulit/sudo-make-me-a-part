@@ -1,0 +1,18 @@
+partdown 3
+part "Regard béton 30 x 30" {
+  material "Concrete" (density: 2400 kg/m3)
+  color "#b9b6ad"
+  bought
+  param depth = 100 mm in 40..150 mm "Profondeur de l'axe des départs"
+  // rough: paroi de 25 mm et hauteur de 25 cm supposées
+  sketch plan on xy(depth) { outline = rect(350 mm, 350 mm, corner: 4 mm) }
+  body = extrude(plan, 250 mm, down: true)
+  sketch inside_plan on xy(depth) { inside = rect(300 mm, 300 mm) }
+  inside = cut(inside_plan, depth: 225 mm)
+  // Trous des disques jaunes
+  sketch disc_y on xz { holes = circle(d: 125 mm, center: [0, 0]) }
+  disc_holes_y = cut(disc_y)
+  sketch disc_x on yz { holes = circle(d: 125 mm, center: [0, 0]) }
+  disc_holes_x = cut(disc_x)
+  frame centre = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

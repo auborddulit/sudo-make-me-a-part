@@ -1,0 +1,62 @@
+partdown 3
+part "Corps de vanne monobloc" {
+  material "ASA" (density: 1.07 g/cm3)
+  color "#b9c0c4"
+  made by print(walls: 6, infill: 100)
+  or made by print(process: "SLS"), material "PA12"
+
+  // rough: l'utilisateur a indiqué entre 0 et 10 cm, le maximum est retenu
+  param depth = 100 mm in 40..150 mm "Profondeur de l'axe du tuyau"
+  param rise = 30 mm in 20..60 mm "Dépassement hors du sol"
+  param pipe_d = 50 mm in 48..52 mm "Diamètre extérieur du tuyau"
+  param glue_gap = 0.4 mm in 0.2..1 mm "Jeu de collage par côté"
+  param socket_len = 30 mm in 20..45 mm "Longueur emboîtée"
+  // rough: paroi du regard supposée de 25 mm
+  param spigot_len = 45 mm in 30..80 mm "Longueur à travers la paroi"
+  param spigot_d = 50 mm in 48..52 mm "Diamètre de l'embout"
+  param bore_d = 44 mm in 36..46 mm "Passage de l'eau"
+  param wall = 6 mm in 5..8 mm "Épaisseur des parois"
+  // why: jeu élargi, car la fente ne peut pas être poncée
+  param slot_t = 4.8 mm in 4.6..5.4 mm "Largeur de la glissière"
+  param slot_r = 30.5 mm in 30.3..31 mm "Demi-largeur de la glissière"
+  let top_z = depth + rise
+  let foot_z = 38.5 mm
+
+  // Corps d'un seul tenant sur un pied plat, imprimé debout
+  sketch body_plan on xz(slot_t + wall) { outline = rect(84 mm, top_z + foot_z, center: [0, (top_z - foot_z) / 2]) }
+  body = extrude(body_plan, slot_t + 2 * wall, down: true)
+
+  soft_corners = fillet(edges(body.back, body.left + body.right), 3 mm)
+
+  // Manchon du tuyau, dont le socle élargit le pied et évite des supports
+  sketch socket_plan on body.back {
+    ring = circle(d: pipe_d + 2 * glue_gap + 8 mm)
+    base = rect(pipe_d + 2 * glue_gap + 8 mm, foot_z, center: [0, -foot_z / 2])
+    outline = ring + base
+  }
+  socket = extrude(socket_plan, socket_len)
+
+  // Embout qui traverse le disque jaune
+  sketch spigot_plan on body.front { ring = circle(d: spigot_d) }
+  spigot = extrude(spigot_plan, spigot_len)
+
+  // Glissière ouverte vers le haut
+  sketch slot_plan on xz(slot_t) {
+    slot = path([slot_r, 0], line([slot_r, top_z + 5 mm]), line([-slot_r, top_z + 5 mm]), line([-slot_r, 0]), arc([slot_r, 0], through: [0, -slot_r]))
+  }
+  slide = cut(slot_plan, depth: slot_t)
+  slot_entry = chamfer(edges(body.top, slide), 1.2 mm)
+
+  // Passage de l'eau et logement du tuyau
+  sketch bore_plan on spigot.end { bore = circle(d: bore_d) }
+  bore = cut(bore_plan)
+  sketch pipe_seat_plan on socket.end { seat = circle(d: pipe_d + 2 * glue_gap) }
+  pipe_seat = cut(pipe_seat_plan, depth: socket_len)
+
+  lead_in = chamfer(edges(socket.end, pipe_seat.walls), 1.2 mm)
+  spigot_tip = chamfer(edges(spigot.end, spigot.sides), 1 mm)
+
+  frame print_bed = place(body.bottom, at: [0, 0])
+  frame origin_frame = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame pipe_stop = place(origin: [0, wall, 0], z: [0, 1, 0], x: [1, 0, 0])
+}
