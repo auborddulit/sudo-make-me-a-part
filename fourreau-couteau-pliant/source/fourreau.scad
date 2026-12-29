@@ -9,8 +9,10 @@ montrer_couteau = false; // couteau et crayon, apercu seulement : ne pas exporte
 /* [Couteau : a mesurer] */
 longueur_manche = 88;
 largeur_manche = 16.9;
-// epaisseur totale au plus fort : rivets et anneau compris
-epaisseur_totale = 6.7;
+// epaisseur du manche, tetes de rivets comprises, SANS la boucle
+epaisseur_rivets = 5.9;
+// la boucle passe a l'air libre : seule sa largeur compte
+largeur_boucle = 6;
 // 180 = lame alignee avec le manche
 angle_fermeture = 180;
 
@@ -18,14 +20,14 @@ angle_fermeture = 180;
 // jeu lateral, de chaque cote
 jeu = 0.4;
 // jeu en epaisseur, dessus et dessous
-jeu_epaisseur = 0.3;
+jeu_epaisseur = 0.25;
 
 /* [Ressort] */
 // distance du bout ferme au centre du creux
 position_ressort = 66;
 longueur_ressort = 36;
 // plus epais = plus dur
-epaisseur_ressort = 2.2;
+epaisseur_ressort = 2.4;
 // pression sur le couteau au repos ; plus grand = tient mieux
 serrage = 0.3;
 // fente autour du ressort
@@ -35,8 +37,10 @@ fente = 0.5;
 // longueur de manche qui depasse, en plus de la boucle
 sortie_manche = 4;
 paroi = 2;
-fond = 1.2;
-toit = 1.2;
+fond = 0.8;
+toit = 0.8;
+// largeur de la face inferieure ; les flancs partent tangents au dessus
+largeur_dessous = 60;
 rayon_coins = 3;
 
 /* [Crayon] */
@@ -51,7 +55,8 @@ sortie_crayon = 3;
 // pression de la languette sur le crayon
 serrage_crayon = 0.3;
 // rainure du dessus : on voit le crayon et on le pousse du pouce
-rainure = 5;
+rainure = 5.6;
+fond_crayon = 0.6;
 paroi_crayon = 1.8;
 // creux ou le pouce se pose sur le crayon pour le pousser
 creux_pouce = true;
@@ -107,8 +112,12 @@ yr = y_bosse + jeu;                       // face interieure du ressort
 fleche = y_bosse - y_creux + serrage;     // deplacement du ressort au passage
 course = (fleche + jeu)*(1 + 1.5*6/(longueur_ressort-6)) + 0.6; // le bout libre bouge plus que le bossage
 xt = xb + 6; xr = xt - longueur_ressort;  // bout libre, racine
-Hc = epaisseur_totale + 2*jeu_epaisseur;
-H = fond + Hc + toit;
+Hc = epaisseur_rivets + 2*jeu_epaisseur;
+rc = crayon_diametre/2 + jeu_crayon;
+zcr = fond_crayon + rc;                 // axe du crayon
+// au plus mince : c'est le couteau ou le crayon qui commande
+H = max(fond + Hc + toit, crayon ? zcr + sqrt(rc*rc - rainure*rainure/4) + 0.5 : 0);
+xo = rivet0[0]*kx - largeur_boucle/2 - 1; // debut du passage de la boucle
 y_ext = max(yr + epaisseur_ressort + course, y_max + jeu) + paroi;
 
 defo = 1.5*epaisseur_ressort*fleche/pow(xb-xr,2)*100;
@@ -120,9 +129,7 @@ assert(xt + fente + 3 < x_bouche, "Ressort trop pres de la bouche");
 assert(y_bosse > y_creux, "Pas de creux a cette position");
 
 // crayon
-rc = crayon_diametre/2 + jeu_crayon;
 yc = y_min - jeu - paroi - rc;          // axe du crayon
-zcr = fond + rc;
 xc0 = x_bouche + sortie_crayon - crayon_longueur; // fond du logement
 xcb = xc0 + 26;                         // bossage : tient aussi un crayon use
 xcr = xcb - 20;                         // racine de la languette
@@ -132,7 +139,10 @@ xp2 = xt; xp1 = max(xct + 4, xp2 - longueur_creux); // creux du pouce
 z_sep = fond + Hc/2 + 2.35 + 0.6;       // la cloison abaissee guide encore le manche
 assert(!crayon || xc0 >= -jeu - paroi + 1.2, "Crayon trop long : augmenter sortie_crayon");
 assert(!crayon || rainure < crayon_diametre - 1, "Rainure trop large : le crayon sortirait par le dessus");
-assert(!crayon || zcr + sqrt(rc*rc - rainure*rainure/4) + 0.8 < H, "Crayon trop gros pour l'epaisseur du fourreau");
+debord = (largeur_dessous - (y_ext - y_bas))/2; // largeur de chaque flanc courbe
+assert(debord > 2, "largeur_dessous trop petite");
+assert(xo > xt + fente + 3, "Pont du toit trop etroit");
+echo(str("Epaisseur ", H, " mm ; largeur du dessus ", y_ext-y_bas, " mm"));
 
 module couteau2d() { polygon(Pm); polygon(Pl); }
 // trace laissee par une forme qui coulisse vers la boucle
@@ -159,13 +169,20 @@ module decoupe2d() difference() {
   }
   ressort2d();
 }
-module corps2d() {
-  x0 = -jeu - paroi; y0 = y_bas;
-  offset(r=rayon_coins) offset(delta=-rayon_coins)
-    translate([x0,y0]) square([x_bouche-x0, y_ext-y0]);
+// section : dessus plat, flancs en quart d'ellipse tangents au dessus
+module section() polygon(concat(
+  [for (t=[90:-3:0]) [y_bas - debord*sin(t), H*cos(t)]],
+  [for (t=[0:3:90]) [y_ext + debord*sin(t), H*cos(t)]]));
+module corps() {
+  x0 = -jeu - paroi;
+  intersection() {
+    translate([x0,0,0]) rotate([90,0,90]) linear_extrude(x_bouche-x0) section();
+    translate([0,0,-1]) linear_extrude(H+2) offset(r=rayon_coins) offset(delta=-rayon_coins)
+      translate([x0, y_bas-debord]) square([x_bouche-x0, largeur_dessous]);
+  }
 }
-module boite(x,e) translate([x, y_min-jeu-e, fond-min(e,0.6)])
-  cube([0.01, y_max-y_min+2*(jeu+e), Hc+2*min(e,0.6)]);
+module boite(x,e) translate([x, y_min-jeu-e, fond])
+  cube([0.01, y_max-y_min+2*(jeu+e), Hc]);
 
 // languette qui retient le crayon, dans la paroi exterieure
 module languette2d() {
@@ -177,7 +194,10 @@ module languette2d() {
 }
 module decoupe_languette2d() difference() {
   intersection() {
-    offset(r=fente) languette2d();
+    union() {
+      offset(r=fente) languette2d();
+      translate([xcr, y_bas-1.6]) square([xct-xcr+fente, 1.7]); // place pour flechir
+    }
     translate([xcr, y_bas-5]) square([100, 50]);
   }
   languette2d();
@@ -193,7 +213,7 @@ module trapeze(z, y1, y2) // bouts inclines a 45 degres
   translate([0,y2,0]) rotate([90,0,0]) linear_extrude(y2-y1)
     polygon([[xp1,H],[xp1+H-z,z],[xp2-H+z,z],[xp2,H],[xp2,H+5],[xp1,H+5]]);
 module creux() {
-  trapeze(zcr-0.2, y_bas-1, yc+rc+0.05);          // crayon a decouvert jusqu'a mi-hauteur
+  trapeze(zcr-0.2, y_bas-40, yc+rc+0.05);          // crayon a decouvert jusqu'a mi-hauteur
   intersection() {                       // cloison abaissee, au droit de la fenetre
     trapeze(z_sep, yc, y_min-jeu+0.01);
     translate([xr,-50,0]) cube([xt+fente-xr, 100, 50]);
@@ -203,11 +223,15 @@ module creux() {
 module fourreau() difference() {
   union() {
     difference() {
-      linear_extrude(H) corps2d();
+      corps();
       translate([0,0,fond]) linear_extrude(Hc) cavite2d();
       // fenetre au-dessus du ressort : pas de pont a imprimer a cet endroit
       translate([xr, y_min-jeu, fond]) cube([xt+fente-xr, yr+0.01-(y_min-jeu), H]);
       hull() { boite(x_bouche-2,0); boite(x_bouche,1); }  // entree evasee
+      // passage de la boucle : ni toit ni fond a cet endroit
+      translate([xo, 0, fond]) linear_extrude(H) intersection() {
+        translate([0,-50]) square(100); translate([-xo,0]) cavite2d(); }
+      translate([xo, rivet0[1]*ky-largeur_boucle/2-1, -1]) cube([50, largeur_boucle+2, H+2]);
       if (crayon) logement_crayon();
       if (crayon && creux_pouce) creux();
     }
