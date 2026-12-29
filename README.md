@@ -5,6 +5,7 @@ Mes pièces imprimées en 3D, un dossier par projet.
 | Projet | Description |
 |---|---|
 | [support-skadis-chargeur-lexman](support-skadis-chargeur-lexman/) | Berceau à clipser pour chargeur de piles Lexman, sur panneau IKEA Skådis |
+| [repartiteur-3-departs-vanne-guillotine](repartiteur-3-departs-vanne-guillotine/) | Vannes à plaque coulissante pour répartir un tuyau PVC 50 mm vers 3 départs |
 
 ## Organisation
 

@@ -1,0 +1,10 @@
+partdown 3
+part "Disque jaune percé" {
+  material "PP" (density: 0.9 g/cm3)
+  color "#e8c21f"
+  bought
+  // rough: diamètre et épaisseur à mesurer sur le regard
+  sketch plan on xz { ring = circle(d: 125 mm) - circle(d: 50.6 mm) }
+  disc = extrude(plan, 4 mm)
+  frame origin_frame = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
