@@ -42,7 +42,9 @@ toit = 0.8;
 // largeur de la face inferieure
 largeur_dessous = 60;
 // largeur plate du dessus : plus petite = arcs plus grands
-largeur_plat = 26;
+largeur_plat = 19;
+// decale le socle vers le crayon, pour centrer le contenu sous les arcs
+decalage = 3;
 rayon_coins = 3;
 
 /* [Crayon] */
@@ -63,6 +65,8 @@ paroi_crayon = 1.8;
 // creux ou le pouce se pose sur le crayon pour le pousser
 creux_pouce = true;
 longueur_creux = 37;
+// longueur des pentes douces aux deux bouts du creux
+pente_creux = 9;
 
 /* [Hidden] */
 $fn = 48; pas = 10;
@@ -142,7 +146,7 @@ z_sep = fond + Hc/2 + 2.35 + 0.6;       // la cloison abaissee guide encore le m
 assert(!crayon || xc0 >= -jeu - paroi + 1.2, "Crayon trop long : augmenter sortie_crayon");
 assert(!crayon || rainure < crayon_diametre - 1, "Rainure trop large : le crayon sortirait par le dessus");
 // flancs : arcs de cercle tangents au dessus, jusqu'au bord du dessous
-y_c = (y_bas + y_ext)/2;
+y_c = (y_bas + y_ext)/2 - (crayon ? decalage : 0);
 d_arc = (largeur_dessous - largeur_plat)/2;
 R_arc = (d_arc*d_arc + H*H)/(2*H);
 a_arc = atan2(d_arc, R_arc - H);        // angle au bord du dessous
@@ -219,13 +223,16 @@ module logement_crayon() {
     translate([x, yc, zcr]) cylinder(d=rainure, h=H);
 }
 
-module trapeze(z, y1, y2) // bouts inclines a 45 degres
-  translate([0,y2,0]) rotate([90,0,0]) linear_extrude(y2-y1)
-    polygon([[xp1,H],[xp1+H-z,z],[xp2-H+z,z],[xp2,H],[xp2,H+5],[xp1,H+5]]);
+// profil en S : tangent au dessus et au fond du creux, sans arete vive
+module cuvette(z, y1, y2) let(n=24, w=min(pente_creux, (xp2-xp1)/2-1))
+  translate([0,y2,0]) rotate([90,0,0]) linear_extrude(y2-y1) polygon(concat(
+    [for (i=[0:n]) [xp1+w*i/n, z+(H-z)*(1+cos(180*i/n))/2]],
+    [for (i=[0:n]) [xp2-w+w*i/n, z+(H-z)*(1-cos(180*i/n))/2]],
+    [[xp2,H+5],[xp1,H+5]]));
 module creux() {
-  trapeze(zcr-0.2, y_bas-40, yc+rc+0.05);          // crayon a decouvert jusqu'a mi-hauteur
+  cuvette(zcr-0.2, y_bas-40, yc+rc+0.05);          // crayon a decouvert jusqu'a mi-hauteur
   intersection() {                       // cloison abaissee, au droit de la fenetre
-    trapeze(z_sep, yc, y_min-jeu+0.01);
+    cuvette(z_sep, yc, y_min-jeu+0.01);
     translate([xr,-50,0]) cube([xt+fente-xr, 100, 50]);
   }
 }
