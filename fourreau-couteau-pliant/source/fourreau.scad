@@ -4,7 +4,7 @@
 // Reglages : Fenetre > Customizer. Impression a plat, sans support.
 
 /* [Affichage] */
-montrer_couteau = false; // apercu seulement : ne pas exporter avec
+montrer_couteau = false; // couteau et crayon, apercu seulement : ne pas exporter avec
 
 /* [Couteau : a mesurer] */
 longueur_manche = 88;
@@ -38,6 +38,21 @@ paroi = 2;
 fond = 1.2;
 toit = 1.2;
 rayon_coins = 3;
+
+/* [Crayon] */
+// logement a cote du couteau, du cote oppose au ressort
+crayon = true;
+crayon_diametre = 7;
+crayon_longueur = 87;
+// jeu autour du crayon, de chaque cote
+jeu_crayon = 0.5;
+// longueur de crayon qui depasse de la bouche
+sortie_crayon = 10;
+// pression de la languette sur le crayon
+serrage_crayon = 0.3;
+// rainure du dessus : on voit le crayon et on le pousse du pouce
+rainure = 5;
+paroi_crayon = 1.8;
 
 /* [Hidden] */
 $fn = 48; pas = 10;
@@ -101,6 +116,19 @@ assert(xr > 5, "Ressort trop long");
 assert(xt + fente + 3 < x_bouche, "Ressort trop pres de la bouche");
 assert(y_bosse > y_creux, "Pas de creux a cette position");
 
+// crayon
+rc = crayon_diametre/2 + jeu_crayon;
+yc = y_min - jeu - paroi - rc;          // axe du crayon
+zcr = fond + rc;
+xc0 = x_bouche + sortie_crayon - crayon_longueur; // fond du logement
+xcb = xc0 + 33;                         // bossage : tient aussi un crayon use
+xcr = xcb - 20;                         // racine de la languette
+xct = xcb + 5;
+y_bas = crayon ? yc - rc - paroi_crayon : y_min - jeu - paroi;
+assert(!crayon || xc0 > 0, "Crayon trop long : augmenter sortie_crayon");
+assert(!crayon || rainure < crayon_diametre - 1, "Rainure trop large : le crayon sortirait par le dessus");
+assert(!crayon || zcr + sqrt(rc*rc - rainure*rainure/4) + 0.8 < H, "Crayon trop gros pour l'epaisseur du fourreau");
+
 module couteau2d() { polygon(Pm); polygon(Pl); }
 // trace laissee par une forme qui coulisse vers la boucle
 module balaye(P) { polygon(P); for (i=[0:len(P)-1]) let(a=P[i], b=P[(i+1)%len(P)])
@@ -127,12 +155,34 @@ module decoupe2d() difference() {
   ressort2d();
 }
 module corps2d() {
-  x0 = -jeu - paroi; y0 = y_min - jeu - paroi;
+  x0 = -jeu - paroi; y0 = y_bas;
   offset(r=rayon_coins) offset(delta=-rayon_coins)
     translate([x0,y0]) square([x_bouche-x0, y_ext-y0]);
 }
 module boite(x,e) translate([x, y_min-jeu-e, fond-min(e,0.6)])
   cube([0.01, y_max-y_min+2*(jeu+e), Hc+2*min(e,0.6)]);
+
+// languette qui retient le crayon, dans la paroi exterieure
+module languette2d() {
+  translate([xcr-1, y_bas]) square([xct-xcr+1, paroi_crayon]);
+  hull() {
+    translate([xcb, yc-rc+2*jeu_crayon+serrage_crayon-1.5]) circle(r=1.5);
+    translate([xcb-5, y_bas+paroi_crayon-0.5]) square([10, 0.5]);
+  }
+}
+module decoupe_languette2d() difference() {
+  intersection() {
+    offset(r=fente) languette2d();
+    translate([xcr, y_bas-5]) square([100, 50]);
+  }
+  languette2d();
+}
+module logement_crayon() {
+  translate([xc0, yc, zcr]) rotate([0,90,0]) cylinder(r=rc, h=200);
+  translate([x_bouche-1, yc, zcr]) rotate([0,90,0]) cylinder(r1=rc, r2=rc+0.4, h=1.01); // evasement limite : garde la paroi cote couteau
+  hull() for (x=[xc0+rainure/2, x_bouche+50])
+    translate([x, yc, zcr]) cylinder(d=rainure, h=H);
+}
 
 module fourreau() difference() {
   union() {
@@ -142,11 +192,14 @@ module fourreau() difference() {
       // fenetre au-dessus du ressort : pas de pont a imprimer a cet endroit
       translate([xr, y_min-jeu, fond]) cube([xt+fente-xr, yr+0.01-(y_min-jeu), H]);
       hull() { boite(x_bouche-2,0); boite(x_bouche,1); }  // entree evasee
+      if (crayon) logement_crayon();
     }
     linear_extrude(H) ressort2d();
+    if (crayon) linear_extrude(H) languette2d();
   }
-  translate([0,0,-1]) linear_extrude(H+2) decoupe2d();
+  translate([0,0,-1]) linear_extrude(H+2) { decoupe2d(); if (crayon) decoupe_languette2d(); }
 }
 
 fourreau();
 if (montrer_couteau) %translate([0,0,fond+Hc/2-2.35]) linear_extrude(4.7) couteau2d();
+if (montrer_couteau && crayon) %translate([xc0, yc, zcr]) rotate([0,90,0]) cylinder(d=crayon_diametre, h=crayon_longueur);
