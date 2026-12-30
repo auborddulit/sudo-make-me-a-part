@@ -5,7 +5,7 @@ Mes pièces imprimées en 3D, un dossier par projet.
 | Projet | Description |
 |---|---|
 | [support-skadis-chargeur-lexman](support-skadis-chargeur-lexman/) | Berceau à clipser pour chargeur de piles Lexman, sur panneau IKEA Skådis |
-| [fourreau-couteau-pliant](fourreau-couteau-pliant/) | Fourreau à ressort pour petit couteau pliant de 88 mm, avec empreintes |
+| [fourreau-couteau-pliant](fourreau-couteau-pliant/) | Fourreau à ressort pour petit couteau pliant de 88 mm, avec ou sans crayon IKEA, et empreintes |
 | [repartiteur-3-departs-vanne-guillotine](repartiteur-3-departs-vanne-guillotine/) | Vannes à plaque coulissante pour répartir un tuyau PVC 50 mm vers 3 départs |
 
 ## Organisation
